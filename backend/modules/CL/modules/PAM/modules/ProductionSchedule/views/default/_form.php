@@ -247,6 +247,10 @@ $form = ActiveForm::begin([
                                             
                                                     if(data.output !== undefined) {
                                                         $('#productionschedule-label').val(data.output.product_name);
+                                                        console.log(data.output.combination[0])
+                                                        if (data.output.combination.length > 0) {
+                                                            $('#productionschedule-barcode').val(data.output.combination[0].label);
+                                                        }
                                                         let combination = row.find(
                                                             '[id^=combination-]'
                                                         );
@@ -263,7 +267,7 @@ $form = ActiveForm::begin([
                                                             data.output.combination,
                                                             function(key,item){
                                                                 combination.append(
-                                                                    '<option value=\"'+item.id+'\">'
+                                                                    '<option data-label=\"'+item.label+'\" value=\"'+item.id+'\">'
                                                                     + item.name +
                                                                     '</option>'
                                                                 );
@@ -333,12 +337,10 @@ $form = ActiveForm::begin([
                                     'title' => Yii::t('app.c2', 'Product Combination'),
                                     'options' => [
                                         'id' => "combination-{multiple_index_{$multipleItemsId}}",
-                                        'onchange' => "function() {
-                                                $.post('" . Url::toRoute(['product-addition']) . "', {'depdrop_all_params[product_id]':$(this).val(),'depdrop_parents[]':$(this).val()}, function(data) {
-                                                    if(data.output !== undefined) {
-                                                    }
-                                                })
-                                            }",
+                                        'onchange' => "
+                                            var label = $(this).find('option:selected').data('label');
+                                            $('#productionschedule-barcode').val(label || '');
+                                        ",
                                     ],
                                 ],
                                 [

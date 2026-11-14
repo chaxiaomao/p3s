@@ -120,13 +120,7 @@ $form = ActiveForm::begin([
                                 'title' => Yii::t('app.c2', 'Product Combination'),
                                 'options' => [
                                     'id' => "combination-{multiple_index_{$multipleItemsId}}",
-                                    'onchange' => "function() {
-                                                console.log(1)
-                                                $.post('" . Url::toRoute(['product-addition']) . "', {'depdrop_all_params[product_id]':$(this).val(),'depdrop_parents[]':$(this).val()}, function(data) {
-                                                    if(data.output !== undefined) {
-                                                    }
-                                                })
-                                            }",
+
                                 ],
                             ],
                             [

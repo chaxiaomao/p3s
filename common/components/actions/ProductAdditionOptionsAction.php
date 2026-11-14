@@ -131,6 +131,7 @@ class ProductAdditionOptionsAction extends \yii\base\Action {
         foreach ($model->combinations as $item) {
             $options[] = [
                 'id' => $item->id,
+                'label' => $item->label,
                 'name' =>  $item->name . '(库存:' . $item->stock . ')'
             ];
         }
