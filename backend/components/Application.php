@@ -25,6 +25,7 @@ class Application extends \yii\web\Application {
         '黄笑琼',
         '李婉莹',
         '卢泳岚',
+        '临时调试账号',
     ];
 
     public function behaviors() {

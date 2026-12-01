@@ -84,6 +84,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 '<li class="dropdown-header">' . Yii::t('app.c2', 'Export Current Data') . '</li>',
             ],
         ],
+        'pjax' => false,
         'exportConfig' => [
             // ExportMenu::FORMAT_TEXT => false,
             // ExportMenu::FORMAT_CSV => false,
@@ -98,7 +99,11 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php echo GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
-
+        'pjaxSettings' => [
+            'options' => [
+                'id' => 'kv-pjax-container',
+            ],
+        ],
         'pjax' => true,
         'hover' => true,
         'showPageSummary' => true,

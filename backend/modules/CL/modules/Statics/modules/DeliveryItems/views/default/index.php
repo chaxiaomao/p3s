@@ -95,7 +95,11 @@ $this->params['breadcrumbs'][] = $this->title;
     <?php echo GridView::widget([
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
-
+        'pjaxSettings' => [
+            'options' => [
+                'id' => 'kv-pjax-container',
+            ],
+        ],
         'pjax' => true,
         'hover' => true,
         'showPageSummary' => true,
