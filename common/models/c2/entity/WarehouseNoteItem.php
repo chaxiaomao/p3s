@@ -55,9 +55,10 @@ class WarehouseNoteItem extends \cza\base\models\ActiveRecord
     public function rules()
     {
         return [
-            [['note_id', 'ref_note_id', 'measure_id', 'product_id', 'combination_id', 'package_id', 'pieces', 'number',
-                'price', 'subtotal', 'position', 'before_stock',], 'integer'],
+            [['note_id', 'ref_note_id', 'measure_id', 'product_id', 'combination_id', 'package_id', 'pieces',
+                'price', 'subtotal', 'position',], 'integer'],
             [['created_at', 'updated_at', 'item_id',], 'safe'],
+            [['number','before_stock'], 'number'],
             [['product_name', 'product_sku', 'product_label', 'product_value', 'combination_name', 'package_name', 'memo'], 'string', 'max' => 255],
             [['status'], 'integer', 'max' => 4],
         ];
