@@ -291,7 +291,7 @@ class InventoryDeliveryNote extends \cza\base\models\ActiveRecord
                         'memo' => isset($item['memo']) ? $item['memo'] : '',
                         'position' => isset($item['position']) ? $item['position'] : 0,
                         'is_auto_number' => $item['is_auto_number'],
-                        'ps_no' => $item['ps_no'],
+                        'ps_no' => isset($item['ps_no']) ? $item['ps_no'] : '',
                     ];
                     if (isset($item['id']) && $item['id'] == '') {
                         $itemModel = new InventoryDeliveryNoteItem();
