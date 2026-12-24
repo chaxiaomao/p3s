@@ -30,10 +30,14 @@ class MixtureSendController extends Controller
     public function actionIndex($id = null)
     {
         $searchModel = new WarehouseNoteSearch();
-        $searchModel->type = WarehouseNoteType::MIXTURE_SEND;
         $searchModel->ref_note_id = $id;
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
+        $dataProvider->query->andWhere([
+            'type' => [
+                WarehouseNoteType::MIXTURE_SEND,
+                WarehouseNoteType::MIXTURE_BACK,
+            ],
+        ]);
         $note = ProductionSchedule::findOne($id);
 
         return $this->render('index', [
@@ -108,6 +112,27 @@ class MixtureSendController extends Controller
         return (Yii::$app->request->isAjax) ? $this->renderAjax('customer-edit', [ 'model' => $model,]) : $this->render('customer-edit', [ 'model' => $model,]);
     }
 
+    public function actionCustomMixBack($id = null, $ref_note_id = null)
+    {
+        $model = $this->retrieveModel($id);
+        $model->type = WarehouseNoteType::MIXTURE_BACK;
+        $model->ref_note_id = $ref_note_id;
+        $node = ProductionSchedule::findOne($ref_note_id);
+        $model->ref_note_code = $node->code;
+
+        if ($model->load(Yii::$app->request->post())) {
+            if ($model->save()) {
+                Yii::$app->session->setFlash($model->getMessageName(), [Yii::t('app.c2', 'Saved successful.')]);
+            } else {
+                Yii::$app->session->setFlash($model->getMessageName(), $model->errors);
+            }
+        }
+
+        $model->loadItems();
+
+        return (Yii::$app->request->isAjax) ? $this->renderAjax('custom-mix-back', [ 'model' => $model,]) : $this->render('custom-mix-back', [ 'model' => $model,]);
+    }
+
     /**
      * create/update a WarehouseNote model.
      * fit to pajax call
@@ -173,6 +198,23 @@ class MixtureSendController extends Controller
             $model = ProductionSchedule::findOne($id);
             if ($model) {
                 $model->allMixtureSend();
+                $responseData = ResponseDatum::getSuccessDatum(['message' => Yii::t('cza', 'Operation completed successfully!')], $id);
+            } else {
+                $responseData = ResponseDatum::getErrorDatum(['message' => Yii::t('cza', 'Error: operation can not finish!')], $id);
+            }
+        } catch (\Exception $ex) {
+            $responseData = ResponseDatum::getErrorDatum(['message' => $ex->getMessage()], $id);
+        }
+
+        return $this->asJson($responseData);
+    }
+
+    public function actionAllMixBack($id)
+    {
+        try {
+            $model = ProductionSchedule::findOne($id);
+            if ($model) {
+                $model->allMixtureBack();
                 $responseData = ResponseDatum::getSuccessDatum(['message' => Yii::t('cza', 'Operation completed successfully!')], $id);
             } else {
                 $responseData = ResponseDatum::getErrorDatum(['message' => Yii::t('cza', 'Error: operation can not finish!')], $id);

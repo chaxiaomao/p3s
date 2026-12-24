@@ -63,6 +63,22 @@ if ($from == 'pam-send') {
                             'title' => Yii::t('app.c2', 'All Send'),
                             'data-pjax' => '0',
                         ]) . '' .
+                        Html::a('<i class="glyphicon glyphicon-adjust">自定义回仓</i>', [
+                            'custom-mix-back',
+                            'ref_note_id' => $note->id,
+                        ], [
+                            'class' => 'btn btn-success custom-mix-back',
+                            'title' => '自定义回仓',
+                            'data-pjax' => '0',
+                        ]) . '' .
+                        Html::a('<i class="glyphicon glyphicon-adjust">一键回仓</i>', [
+                            'all-mix-back',
+                            'id' => $note->id,
+                        ], [
+                            'class' => 'btn btn-warning all-mix-back',
+                            'title' => '一键回仓',
+                            'data-pjax' => '0',
+                        ]) . '' .
                         // Html::button('<i class="glyphicon glyphicon-remove"></i>', [
                         //     'class' => 'btn btn-danger',
                         //     'title' => Yii::t('app.c2', 'Delete Selected Items'),
@@ -148,7 +164,7 @@ if ($from == 'pam-send') {
                             ]);
                         },
                         'commit' => function ($url, $model, $key)  use ($btnText) {
-                            return Html::a($btnText, [
+                            return Html::a($model->type == \common\models\c2\statics\WarehouseNoteType::MIXTURE_BACK ? '确认回仓' : $btnText, [
                                 'commit',
                                 'id' => $model->id,
                             ], [
@@ -198,6 +214,12 @@ $js .= "jQuery(document).off('click', 'a.customer-edit').on('click', 'a.customer
             jQuery('#content-edit').modal('show').find('.modal-content').html('" . Yii::t('app.c2', 'Loading...') . "').load(jQuery(e.currentTarget).attr('href'));
         });";
 
+
+$js .= "jQuery(document).off('click', 'a.custom-mix-back').on('click', 'a.custom-mix-back', function(e) {
+            e.preventDefault();
+            jQuery('#content-edit').modal('show').find('.modal-content').html('" . Yii::t('app.c2', 'Loading...') . "').load(jQuery(e.currentTarget).attr('href'));
+        });";
+
 $js .= "jQuery(document).off('click', 'a.view').on('click', 'a.view', function(e) {
             e.preventDefault();
             jQuery('#content-edit').modal('show').find('.modal-content').html('" . Yii::t('app.c2', 'Loading...') . "').load(jQuery(e.currentTarget).attr('href'));
@@ -236,6 +258,39 @@ $js .= "jQuery(document).off('click', 'a.commit').on('click', 'a.commit', functi
             });";
 
 $js .= "jQuery(document).off('click', 'a.all-send').on('click', 'a.all-send', function(e) {
+                e.preventDefault();
+                var lib = window['krajeeDialog'];
+                var url = jQuery(e.currentTarget).attr('href');
+                lib.confirm('" . Yii::t('app.c2', 'Are you sure? This action can not reverse.') . "', function (result) {
+                    if (!result) {
+                        return;
+                    }
+                    jQuery.ajax({
+                            url: url,
+                            success: function(data) {
+                                var lifetime = 6500;
+                                if(data._meta.result == '" . cza\base\models\statics\OperationResult::SUCCESS . "'){
+                                    jQuery('#{$model->getPrefixName('grid')}').trigger('" . OperationEvent::REFRESH . "');
+                                    // jQuery('#refresh').click();
+                                }
+                                else{
+                                  lifetime = 16500;
+                                }
+                                jQuery.msgGrowl ({
+                                        type: data._meta.type, 
+                                        title: '" . Yii::t('cza', 'Tips') . "',
+                                        text: data._meta.message,
+                                        position: 'top-center',
+                                        lifetime: lifetime,
+                                });
+                            },
+                            error :function(data){alert(data._meta.message);}
+                    });
+                });
+            });";
+
+
+$js .= "jQuery(document).off('click', 'a.all-mix-back').on('click', 'a.all-mix-back', function(e) {
                 e.preventDefault();
                 var lib = window['krajeeDialog'];
                 var url = jQuery(e.currentTarget).attr('href');

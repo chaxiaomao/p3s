@@ -182,6 +182,7 @@ class WarehouseNoteItem extends \cza\base\models\ActiveRecord
             || $warehouseType == WarehouseNoteType::PRODUCTION
             || $warehouseType == WarehouseNoteType::RECEIPT
             || $warehouseType == WarehouseNoteType::PROCESS_RECEIPT
+            || $warehouseType == WarehouseNoteType::MIXTURE_BACK
             // || $warehouseType == WarehouseNoteType::PROCESS_SAB
         ) {
             return true;

@@ -267,6 +267,27 @@ class ProductionSchedule extends \cza\base\models\ActiveRecord
         }
     }
 
+    public function allMixtureBack()
+    {
+        $note = new WarehouseNote();
+        $note->loadDefaultValues();
+        $note->ref_note_id = $this->id;
+        $note->type = WarehouseNoteType::MIXTURE_BACK;
+        $note->ref_note_code = $this->code;
+        $items = [];
+        foreach ($this->getScheduleItemConsumption()->asArray()->all() as $item) {
+            $data = [];
+            $data['id'] = '';
+            $data['product_id'] = $item['need_product_id'];
+            $data['number'] = $item['need_sum'];
+            $items[] = $data;
+        }
+        $note->items = $items;
+        if (!$note->save()) {
+            Yii::info($note->errors);
+        }
+    }
+
     public static function getPSOrder($keyField, $valField, $cond)
     {
         $data = ArrayHelper::map(

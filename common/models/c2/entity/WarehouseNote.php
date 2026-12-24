@@ -5,6 +5,7 @@ namespace common\models\c2\entity;
 use backend\models\c2\entity\rbac\BeUser;
 use common\models\c2\statics\WarehouseNoteItemStatus;
 use common\models\c2\statics\WarehouseNoteState;
+use common\models\c2\statics\WarehouseNoteType;
 use cza\base\models\ActiveRecord;
 use cza\base\models\statics\EntityModelStatus;
 use Yii;
@@ -397,7 +398,11 @@ class WarehouseNote extends \cza\base\models\ActiveRecord
                     $model->updateCounters(['send_sum' => $item->number]);
                 }
                 // $item->product->updateStock(-($item->number));
-                $item->product->updateCounters(['stock' => -($item->number)]);
+                if ($this->type == WarehouseNoteType::MIXTURE_BACK) {
+                    $item->product->updateCounters(['stock' => $item->number]);
+                } else {
+                    $item->product->updateCounters(['stock' => -($item->number)]);
+                }
                 $item->product->updated_at = date('Y-m-d h:i:s', time());
                 $item->product->updated_by = Yii::$app->user->id;
                 $item->product->update();
