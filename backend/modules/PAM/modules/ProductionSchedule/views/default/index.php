@@ -156,7 +156,7 @@ $this->params['breadcrumbs'][] = $this->title;
                 [
                     'class' => \common\widgets\grid\ActionColumn::className(),
                     'width' => '200px',
-                    'template' => '{update1} {update} {commit} {calculation} {termination} {entrance} 
+                    'template' => '{update1} {update} {commit} {calculation} {entrance} 
                     {finish} {send} {check} {checkv2} {print} {delivery-record} {delete}',
                     'visibleButtons' => [
                         'update1' => function ($model) {

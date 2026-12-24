@@ -65,30 +65,29 @@ class ProductionScheduleTermination extends Model
             $this->addError('state', Yii::t('app.c2', 'Schedule had terminated.'));
             return false;
         }
-        if (!empty($this->produced_items)) {
-            foreach ($this->produced_items as $item) {
-                $productCombination = ProductCombination::findOne($item['combination_id']);
-                if (!is_null($productCombination)) {
-                    $productCombination->updateCounters(['stock' => isset($item['production_sum']) ? $item['production_sum'] : 0]);
-                }
-                foreach ($productCombination->combinationItems as $combinationItem) {
-                    $combinationItem->product->updateCounters([
-                        'stock' => -($item['production_sum'] * $combinationItem->need_number)
-                    ]);
-                }
-            }
-        }
         // if (!empty($this->produced_items)) {
         //     foreach ($this->produced_items as $item) {
         //         $productCombination = ProductCombination::findOne($item['combination_id']);
         //         if (!is_null($productCombination)) {
         //             $productCombination->updateCounters(['stock' => isset($item['production_sum']) ? $item['production_sum'] : 0]);
-        //             // $productCombination->stock += isset($item['production_sum']) ? $item['production_sum'] : 0;
-        //             // $productCombination->save();
+        //         }
+        //         foreach ($productCombination->combinationItems as $combinationItem) {
+        //             $combinationItem->product->updateCounters([
+        //                 'stock' => -($item['production_sum'] * $combinationItem->need_number)
+        //             ]);
         //         }
         //     }
-        //
         // }
+        if (!empty($this->produced_items)) {
+            foreach ($this->produced_items as $item) {
+                $productCombination = ProductCombination::findOne($item['combination_id']);
+                if (!is_null($productCombination)) {
+                    $productCombination->updateCounters(['stock' => isset($item['production_sum']) ? $item['production_sum'] : 0]);
+                    // $productCombination->stock += isset($item['production_sum']) ? $item['production_sum'] : 0;
+                    // $productCombination->save();
+                }
+            }
+        }
 
         if (!empty($this->back_mixture_items)) {
             foreach ($this->back_mixture_items as $item) {

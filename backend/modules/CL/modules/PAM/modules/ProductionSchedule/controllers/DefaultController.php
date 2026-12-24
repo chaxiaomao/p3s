@@ -390,17 +390,10 @@ class DefaultController extends Controller
     public function actionDelete($id)
     {
         $model = $this->findModel($id);
-        if ($model->state == ProductionScheduleState::INIT
-            || $model->state == ProductionScheduleState::CALCULATION
-            || $model->state == ProductionScheduleState::TERMINATION
-        ) {
-            if ($model->delete()) {
-                $responseData = ResponseDatum::getSuccessDatum(['message' => Yii::t('cza', 'Operation completed successfully!')], $id);
-            } else {
-                $responseData = ResponseDatum::getErrorDatum(['message' => Yii::t('cza', 'Error: operation can not finish!!')], $id);
-            }
+        if ($model->delete()) {
+            $responseData = ResponseDatum::getSuccessDatum(['message' => Yii::t('cza', 'Operation completed successfully!')], $id);
         } else {
-            $responseData = ResponseDatum::getErrorDatum(['message' => Yii::t('app.c2', 'Error: operation can not finish!!')], $id);
+            $responseData = ResponseDatum::getErrorDatum(['message' => Yii::t('cza', 'Error: operation can not finish!!')], $id);
         }
         return $this->asJson($responseData);
     }
